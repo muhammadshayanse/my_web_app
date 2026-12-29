@@ -164,13 +164,52 @@
     dock.appendChild(btn);
     dock.parentNode.insertBefore(msg, dock.nextSibling);
 
+    // Email check: khali string ka matlab email sahi hai
+    function emailError(v) {
+        var parts = v.trim().toLowerCase().split('@');
+        if (parts.length !== 2 || !parts[0] || !parts[1]) return 'Enter a full email, like name@gmail.com';
+        var user = parts[0], domain = parts[1];
+        if (!/^[a-z0-9._%+-]+$/.test(user) || /^\.|\.$|\.\./.test(user)) return 'The part before @ is not valid';
+        if (!/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(domain)) return 'The part after @ is incomplete, like gmail.com';
+
+        // Mashhoor providers ki spelling poori aur sahi honi chahiye
+        var known = {
+            gmail: ['gmail.com'], outlook: ['outlook.com'], hotmail: ['hotmail.com', 'hotmail.co.uk'],
+            yahoo: ['yahoo.com', 'yahoo.co.uk', 'yahoo.co.in'], icloud: ['icloud.com'], live: ['live.com']
+        };
+        var typos = {
+            gmial: 'gmail', gmai: 'gmail', gamil: 'gmail', gmal: 'gmail', gnail: 'gmail',
+            outlok: 'outlook', outllok: 'outlook', hotmial: 'hotmail', hotmal: 'hotmail', yaho: 'yahoo', icoud: 'icloud'
+        };
+        var name = domain.split('.')[0], right = typos[name] || name;
+        if (known[right] && known[right].indexOf(domain) < 0) return 'Did you mean ' + known[right][0] + '?';
+
+        // Sirf yeh domains allow hain (apna domain yahan add kar sakte hain)
+        var allowed = ['gmail.com', 'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'yahoo.com', 'yahoo.co.uk',
+            'yahoo.co.in', 'icloud.com', 'live.com', 'proton.me', 'protonmail.com', 'aol.com'];
+        if (allowed.indexOf(domain) < 0) return 'Use a full address, like @gmail.com or @outlook.com';
+
+        // Gmail ke username rules
+        if (domain === 'gmail.com') {
+            if (user.length < 6 || user.length > 30) return 'Gmail name must be 6 to 30 characters';
+            if (!/^[a-z0-9.]+$/.test(user)) return 'Gmail allows only letters, numbers and dots';
+            if (user.length >= 8 && !/[a-z]/.test(user)) return 'A long Gmail name needs at least one letter';
+        }
+        return '';
+    }
+    function isEmail(i) { return (i.name || i.id).toLowerCase().indexOf('email') > -1; }
+
     function ready() {
         var same = passwords.length < 2 || passwords[0].value === passwords[1].value;
         if (passwords[1]) passwords[1].setCustomValidity(same ? '' : 'Passwords do not match.');
         return inputs.every(function (i) {
             var v = i.value;
             if (passwords.indexOf(i) > -1) return v.length >= 8 && v.length <= 20;
-            if ((i.name || i.id).toLowerCase().indexOf('email') > -1) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+            if (isEmail(i)) {
+                var error = emailError(v);
+                i.setCustomValidity(error);
+                return !error;
+            }
             return v.trim() !== '' && i.checkValidity();
         }) && same;
     }
@@ -185,10 +224,14 @@
         side = px === undefined ? -side : (px < box.left + box.width / 2 ? 1 : -1);
         moveTo(side * (box.width - btn.offsetWidth) / 2 * (.85 + Math.random() * .3), (Math.random() - .5) * 46);
     }
+    function emailHint() {
+        var i = inputs.filter(isEmail)[0];
+        return i && i.value ? emailError(i.value) : '';
+    }
     function refresh() {
         var ok = ready();
         dock.classList.toggle('ready', ok);
-        msg.textContent = ok ? '✔ All set. Click away!' : 'Please fill in all fields correctly';
+        msg.textContent = ok ? '✔ All set. Click away!' : emailHint() || 'Please fill in all fields correctly';
         if (ok) moveTo(0, 0);
     }
     inputs.forEach(function (i) { i.addEventListener('input', refresh); });
