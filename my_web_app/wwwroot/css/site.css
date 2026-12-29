@@ -1,0 +1,43 @@
+/* ===== Animated scrollbar ===== */
+html {
+    scroll-behavior: smooth;
+}
+
+    html.custom-scroll {
+        scrollbar-width: none;
+    }
+
+        html.custom-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+.sbar {
+    position: fixed;
+    top: 0;
+    right: 3px;
+    width: 6px;
+    z-index: 2000;
+    border-radius: 999px;
+    cursor: grab;
+    touch-action: none;
+    background: linear-gradient(#7c3aed, #06b6d4, #db2777, #7c3aed);
+    background-size: 100% 300%;
+    box-shadow: 0 0 10px rgba(124, 58, 237, .8);
+    animation: sflow 2.5s linear infinite;
+    transition: transform .18s ease-out, width .2s;
+}
+
+    .sbar:hover, .sbar.dragging {
+        width: 10px;
+    }
+
+    .sbar.dragging {
+        cursor: grabbing;
+        transition: width .2s;
+    }
+
+@keyframes sflow {
+    to {
+        background-position: 0 300%;
+    }
+}

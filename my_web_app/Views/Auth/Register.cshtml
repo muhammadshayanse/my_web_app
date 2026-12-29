@@ -1,0 +1,58 @@
+﻿@* Register page *@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Register</title>
+
+    @* CSS (design) file *@
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body>
+    @* Background ke 2 gole *@
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+
+    @* Dark / Light theme ka button *@
+    <button type="button" id="themeToggle" class="theme-toggle">Dark mode</button>
+
+    @* Beech wala card *@
+    <main class="card">
+        @* Heading *@
+        <h1>Create your account</h1>
+
+        @* Register ka form yahan se shuru *@
+        <form method="post">
+            @* Username *@
+            <label for="username">Username</label>
+            <input id="username" name="Username" type="text" autocomplete="username" required />
+
+            @* Email *@
+            <label for="email">Email</label>
+            <input id="email" name="Email" type="email" autocomplete="email" required />
+
+            @* Password *@
+            <label for="password">Password</label>
+            <input id="password" name="Password" type="password" autocomplete="new-password" minlength="8" required />
+
+            @* Confirm password *@
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" required />
+
+            @* Submit button *@
+            <button type="submit" class="submit">Create account</button>
+        </form>
+        @* Form yahan khatam *@
+
+        @* Doosre page ka link *@
+        <p>Already have an account? <a asp-controller="Auth" asp-action="Login">Log in</a></p>
+    </main>
+
+    @* Animation aur theme ki JS (sab se aakhir mein) *@
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+</body>
+</html>
