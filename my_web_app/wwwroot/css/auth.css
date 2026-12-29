@@ -427,31 +427,59 @@ body {
             transform: scale(.96);
         }
 
-
-
-
-
-
-
-/* ===== Animated scrollbar ===== */
+/* Smooth scrolling */
 html {
     scroll-behavior: smooth;
+    background: var(--page);
 }
 
-    html.custom-scroll {
-        scrollbar-width: none;
+/* Patla scrollbar (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--page);
+}
+
+::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    border: 1px solid var(--page);
+    background: linear-gradient(#7c3aed, #0284c7, #db2777);
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(#8b5cf6, #06b6d4, #f43f5e);
     }
 
-        html.custom-scroll::-webkit-scrollbar {
-            display: none;
-        }
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+/* Firefox ke liye */
+@supports not selector(::-webkit-scrollbar) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: #7c3aed var(--page);
+    }
+}
+
+/* Animated scrollbar (JS banati hai) */
+html.custom-scroll {
+    scrollbar-width: none;
+}
+
+    html.custom-scroll::-webkit-scrollbar {
+        display: none;
+    }
 
 .sbar {
     position: fixed;
     top: 0;
     right: 3px;
     width: 6px;
-    z-index: 2000;
+    z-index: 30;
     border-radius: 999px;
     cursor: grab;
     touch-action: none;
@@ -459,6 +487,7 @@ html {
     background-size: 100% 300%;
     box-shadow: 0 0 10px rgba(124, 58, 237, .8);
     animation: sflow 2.5s linear infinite;
+    /* smooth harkat */
     transition: transform .18s ease-out, width .2s;
 }
 
@@ -475,4 +504,217 @@ html {
     to {
         background-position: 0 300%;
     }
+}
+
+/* Placeholder */
+input::placeholder {
+    color: var(--text);
+    opacity: .45;
+}
+
+/* Eye icon */
+.pw {
+    position: relative;
+}
+
+    .pw input {
+        padding-right: 3rem;
+    }
+
+.eye {
+    position: absolute;
+    right: .5rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: .4rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+}
+
+    .eye:hover {
+        color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #db2777);
+    }
+
+/* Button ka ghar aur chain */
+.dock {
+    position: relative;
+    height: 92px;
+    margin-top: .8rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--field);
+}
+
+    .dock::before {
+        content: "";
+        position: absolute;
+        width: 55%;
+        height: 52px;
+        border: 2px dashed #7c3aed;
+        border-radius: 999px;
+    }
+
+    .dock .submit {
+        position: relative;
+        z-index: 2;
+        width: 55%;
+        margin: 0;
+        transition: translate .25s cubic-bezier(.2,1.6,.4,1), transform .2s;
+    }
+
+.chain {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - 4px);
+    height: 8px;
+    width: 0;
+    transform-origin: 0 50%;
+    z-index: 1;
+    background: radial-gradient(circle, transparent 2px, #db2777 2.5px 4px, transparent 4.5px) 0 0 / 9px 8px repeat-x;
+    transition: width .25s, rotate .25s;
+}
+
+.dock.ready {
+    border-color: #22c55e;
+    box-shadow: 0 0 22px rgba(34,197,94,.55);
+}
+
+.dock-msg {
+    text-align: center;
+    font-size: .85rem;
+    font-weight: 600;
+    min-height: 1.2rem;
+    margin-top: .3rem;
+}
+
+/* Sab buttons rang-birange aur animated */
+.dock .submit, .card p a, .theme-toggle svg {
+    background: linear-gradient(90deg, #7c3aed, #0284c7, #059669, #db2777, #7c3aed);
+    background-size: 300%;
+    animation: flow 3s linear infinite;
+}
+
+.card p a {
+    color: #fff;
+    border: 0;
+}
+
+/* Advanced background: aurora, taare, chhinte */
+body::before, body::after {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    z-index: -2;
+    pointer-events: none;
+    background: radial-gradient(circle at 25% 30%, rgba(124,58,237,.35), transparent 30%), radial-gradient(circle at 75% 65%, rgba(6,182,212,.35), transparent 30%), radial-gradient(circle at 60% 20%, rgba(236,72,153,.3), transparent 25%);
+    animation: aurora 14s ease-in-out infinite alternate;
+}
+
+body::after {
+    animation-duration: 9s;
+    animation-direction: alternate-reverse;
+}
+
+@keyframes aurora {
+    to {
+        transform: rotate(60deg) scale(1.2);
+    }
+}
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.spark {
+    position: fixed;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    z-index: 40;
+    pointer-events: none;
+}
+
+/* Gole aur taare nazar aayen, chain saaf dikhe */
+body {
+    background: transparent;
+}
+
+.dock::before, .dock .submit {
+    width: 40%;
+}
+
+.dock .submit {
+    font-size: .92rem;
+    padding-inline: .3rem;
+    white-space: nowrap;
+}
+
+/* Button: fields adhoori hon to halka, poori hon to gehra */
+.dock .submit {
+    background: linear-gradient(90deg, #ddd6fe, #bae6fd, #fbcfe8, #ddd6fe);
+    background-size: 300%;
+    color: #4c1d95;
+    box-shadow: none;
+}
+
+    .dock .submit::after {
+        display: none;
+    }
+
+.dock.ready .submit {
+    background: linear-gradient(90deg, #4c1d95, #1e3a8a, #831843, #4c1d95);
+    background-size: 300%;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(76, 29, 149, .5);
+}
+
+    .dock.ready .submit::after {
+        display: block;
+    }
+
+:root[data-theme="dark"] .dock .submit {
+    background: linear-gradient(90deg, #64748b, #7c83a6, #8b7390, #64748b);
+    background-size: 300%;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .dock.ready .submit {
+    background: linear-gradient(90deg, #6d28d9, #0369a1, #be185d, #6d28d9);
+    background-size: 300%;
+    color: #fff;
+}
+
+/* "Already have an account? Log in" ek hi line mein, sada text */
+.card p {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+
+    .card p a, .card p a:hover, .card p a:active {
+        width: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        animation: none;
+        box-shadow: none;
+        transform: none;
+        color: #6d28d9;
+        text-decoration: underline;
+    }
+
+:root[data-theme="dark"] .card p a {
+    color: #c4b5fd;
 }

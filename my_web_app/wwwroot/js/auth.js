@@ -9,8 +9,7 @@
         '<circle cx="12" cy="12" r="4.5" fill="currentColor"/>' +
         '<path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></svg>';
     var moon = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' +
-        '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a9 9 0 1 0 11 11z"/>' +
-        '<path d="M17 2l1 2.5L20.500 5.500 18 6.500 17 9l-1-2.500-2.500-1 2.500-1z"/></svg>';
+        '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a9 9 0 1 0 11 11z"/>';
 
     // ---- Theme ----
     function setTheme(t) {
@@ -76,21 +75,9 @@
         card.style.transform = 'perspective(900px) rotateY(' + x * 10 + 'deg) rotateX(' + -y * 10 + 'deg)';
     });
 
-    // ---- Register: dono password same hone chahiye ----
-    var pass = document.getElementById('password'), confirmPass = document.getElementById('confirmPassword');
-    if (confirmPass) {
-        var check = function () {
-            confirmPass.setCustomValidity(confirmPass.value === pass.value ? '' : 'Passwords do not match.');
-        };
-        pass.addEventListener('input', check);
-        confirmPass.addEventListener('input', check);
-    }
 })();
 
-
-
-
-// ===== Animated scrollbar =====
+// ---- Animated smooth scrollbar ----
 (function () {
     var root = document.documentElement;
     var bar = document.createElement('div');
@@ -127,3 +114,143 @@
     });
     bar.addEventListener('lostpointercapture', function () { bar.classList.remove('dragging'); });
 })();
+
+// ---- Placeholders, eye icon, chain button ----
+(function () {
+    var form = document.querySelector('.card form');
+    if (!form) return;
+    var btn = form.querySelector('[type="submit"]');
+    var inputs = Array.prototype.slice.call(form.querySelectorAll('input:not([type="hidden"])'));
+    var passwords = inputs.filter(function (i) { return i.type === 'password'; });
+
+    // Har field ka apna placeholder
+    inputs.forEach(function (i) {
+        var k = (i.name || i.id).toLowerCase();
+        i.placeholder = k.indexOf('confirm') > -1 ? 'Re-enter your password'
+            : k.indexOf('password') > -1 ? '8 to 20 characters'
+                : k.indexOf('email') > -1 ? 'you@example.com' : 'Choose a username';
+    });
+
+    // Password: kam az kam 8, zyada se zyada 20 characters
+    passwords.forEach(function (i) { i.minLength = 8; i.maxLength = 20; });
+
+    // Password dekhne / chhupane wala eye icon
+    var eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+        '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+    passwords.forEach(function (input) {
+        var wrap = document.createElement('div');
+        wrap.className = 'pw';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'eye';
+        function draw() {
+            var shown = input.type === 'text';
+            b.innerHTML = eye + (shown ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+            b.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+        }
+        b.addEventListener('click', function () { input.type = input.type === 'password' ? 'text' : 'password'; draw(); });
+        draw();
+        wrap.appendChild(b);
+    });
+
+    // Button ko dock (ghar) mein rakho, chain ke saath
+    var dock = document.createElement('div'), chain = document.createElement('span'), msg = document.createElement('div');
+    dock.className = 'dock'; chain.className = 'chain'; msg.className = 'dock-msg';
+    msg.setAttribute('aria-live', 'polite');
+    btn.parentNode.insertBefore(dock, btn);
+    dock.appendChild(chain);
+    dock.appendChild(btn);
+    dock.parentNode.insertBefore(msg, dock.nextSibling);
+
+    function ready() {
+        var same = passwords.length < 2 || passwords[0].value === passwords[1].value;
+        if (passwords[1]) passwords[1].setCustomValidity(same ? '' : 'Passwords do not match.');
+        return inputs.every(function (i) {
+            var v = i.value;
+            if (passwords.indexOf(i) > -1) return v.length >= 8 && v.length <= 20;
+            if ((i.name || i.id).toLowerCase().indexOf('email') > -1) return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+            return v.trim() !== '' && i.checkValidity();
+        }) && same;
+    }
+    function moveTo(x, y) {
+        btn.style.translate = x + 'px ' + y + 'px';
+        chain.style.width = Math.hypot(x, y) + 'px';
+        chain.style.rotate = Math.atan2(y, x) + 'rad';
+    }
+    var side = 1;
+    function flee(px) {
+        var box = dock.getBoundingClientRect();
+        side = px === undefined ? -side : (px < box.left + box.width / 2 ? 1 : -1);
+        moveTo(side * (box.width - btn.offsetWidth) / 2 * (.85 + Math.random() * .3), (Math.random() - .5) * 46);
+    }
+    function refresh() {
+        var ok = ready();
+        dock.classList.toggle('ready', ok);
+        msg.textContent = ok ? '✔ All set. Click away!' : 'Please fill in all fields correctly';
+        if (ok) moveTo(0, 0);
+    }
+    inputs.forEach(function (i) { i.addEventListener('input', refresh); });
+    setTimeout(refresh, 600); // browser autofill ke liye
+
+    // Mouse qareeb aaye to button bhaage
+    addEventListener('pointermove', function (e) {
+        if (ready()) { moveTo(0, 0); return; }
+        // mouse door jaye to button wapas apni jagah
+        var home = dock.getBoundingClientRect();
+        if (e.clientY < home.top - 50 || e.clientY > home.bottom + 50 || e.clientX < home.left - 50 || e.clientX > home.right + 50) { moveTo(0, 0); return; }
+        var r = btn.getBoundingClientRect(), gap = 35;
+        if (e.clientX > r.left - gap && e.clientX < r.right + gap && e.clientY > r.top - gap && e.clientY < r.bottom + gap) flee(e.clientX);
+    });
+    btn.addEventListener('click', function (e) {
+        if (!ready()) { e.preventDefault(); flee(); }
+        refresh();
+    });
+})();
+
+// ---- Background: taare jo aapas mein judte hain aur mouse ke peeche aate hain ----
+(function () {
+    var c = document.createElement('canvas'), x = c.getContext('2d'), mouse = { x: -999, y: -999 };
+    c.className = 'stars';
+    document.body.appendChild(c);
+    function size() { c.width = innerWidth; c.height = innerHeight; }
+    addEventListener('resize', size); size();
+    addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; });
+    var dots = [];
+    for (var i = 0; i < 70; i++) dots.push({
+        x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+        vx: (Math.random() - .5) * .8, vy: (Math.random() - .5) * .8, h: Math.random() * 360
+    });
+    function line(a, b, max) {
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > max) return;
+        x.strokeStyle = 'hsla(' + a.h + ',85%,58%,' + (1 - d / max) + ')';
+        x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+    }
+    (function draw() {
+        x.clearRect(0, 0, c.width, c.height);
+        dots.forEach(function (p, n) {
+            p.x = (p.x + p.vx + c.width) % c.width;
+            p.y = (p.y + p.vy + c.height) % c.height;
+            p.h += .4;
+            x.fillStyle = 'hsl(' + p.h + ',85%,60%)';
+            x.beginPath(); x.arc(p.x, p.y, 2.5, 0, 7); x.fill();
+            for (var m = n + 1; m < dots.length; m++) line(p, dots[m], 110);
+            line(p, mouse, 180);
+        });
+        requestAnimationFrame(draw);
+    })();
+})();
+
+// ---- Click karne par rang-birange chhinte ----
+addEventListener('pointerdown', function (e) {
+    for (var i = 0; i < 12; i++) {
+        var s = document.createElement('i'), a = i / 12 * 6.283;
+        s.className = 'spark';
+        s.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;background:hsl(' + i * 30 + ',90%,60%)';
+        document.body.appendChild(s);
+        s.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * 55 + 'px,' + Math.sin(a) * 55 + 'px) scale(0)', opacity: 0 }],
+            { duration: 600, easing: 'ease-out' }).onfinish = s.remove.bind(s);
+    }
+});
