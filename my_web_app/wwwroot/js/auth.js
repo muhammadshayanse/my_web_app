@@ -263,21 +263,21 @@
     var dots = [];
     for (var i = 0; i < 70; i++) dots.push({
         x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-        vx: (Math.random() - .5) * .8, vy: (Math.random() - .5) * .8, h: Math.random() * 360
+        vx: (Math.random() - .5) * .8, vy: (Math.random() - .5) * .8, color: ['#2563eb', '#0d9488', '#ea580c', '#16a34a'][i % 4]
     });
     function line(a, b, max) {
         var d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d > max) return;
-        x.strokeStyle = 'hsla(' + a.h + ',85%,58%,' + (1 - d / max) + ')';
+        x.globalAlpha = 1 - d / max; x.strokeStyle = a.color;
         x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+        x.globalAlpha = 1;
     }
     (function draw() {
         x.clearRect(0, 0, c.width, c.height);
         dots.forEach(function (p, n) {
             p.x = (p.x + p.vx + c.width) % c.width;
             p.y = (p.y + p.vy + c.height) % c.height;
-            p.h += .4;
-            x.fillStyle = 'hsl(' + p.h + ',85%,60%)';
+            x.fillStyle = p.color;
             x.beginPath(); x.arc(p.x, p.y, 2.5, 0, 7); x.fill();
             for (var m = n + 1; m < dots.length; m++) line(p, dots[m], 110);
             line(p, mouse, 180);
@@ -291,7 +291,7 @@ addEventListener('pointerdown', function (e) {
     for (var i = 0; i < 12; i++) {
         var s = document.createElement('i'), a = i / 12 * 6.283;
         s.className = 'spark';
-        s.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;background:hsl(' + i * 30 + ',90%,60%)';
+        s.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;background:' + ['#2563eb', '#0d9488', '#ea580c', '#16a34a'][i % 4];
         document.body.appendChild(s);
         s.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * 55 + 'px,' + Math.sin(a) * 55 + 'px) scale(0)', opacity: 0 }],
             { duration: 600, easing: 'ease-out' }).onfinish = s.remove.bind(s);

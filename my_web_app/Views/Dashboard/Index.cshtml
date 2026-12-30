@@ -1,0 +1,56 @@
+﻿@* OVERVIEW PAGE: abhi sirf design hai, data khali hai *@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Overview";
+}
+
+@* ===== 4 CARDS: "--" ki jagah apna data lagayein ===== *@
+<section class="stats">
+    @* Card 1: total products *@
+    <a class="stat glass c1" asp-controller="Dashboard" asp-action="Products">
+        <span class="badge"><svg class="i"><use href="#i-box" /></svg></span>
+        <span>Products</span>
+        <strong>--</strong> @* yahan products ki ginti *@
+    </a>
+
+    @* Card 2: total orders *@
+    <a class="stat glass c2" asp-controller="Dashboard" asp-action="Orders">
+        <span class="badge"><svg class="i"><use href="#i-cart" /></svg></span>
+        <span>Orders</span>
+        <strong>--</strong> @* yahan orders ki ginti *@
+    </a>
+
+    @* Card 3: total customers *@
+    <a class="stat glass c3" asp-controller="Dashboard" asp-action="Customers">
+        <span class="badge"><svg class="i"><use href="#i-users" /></svg></span>
+        <span>Customers</span>
+        <strong>--</strong> @* yahan customers ki ginti *@
+    </a>
+
+    @* Card 4: total revenue *@
+    <a class="stat glass c4" asp-controller="Dashboard" asp-action="Revenue">
+        <span class="badge"><svg class="i"><use href="#i-money" /></svg></span>
+        <span>Revenue (Rs)</span>
+        <strong>--</strong> @* yahan revenue *@
+    </a>
+</section>
+
+<section class="panels">
+    @* ===== SALES CHART: chart aane par "empty" wala div hata dein ===== *@
+    <article class="panel glass">
+        <h2>Weekly sales</h2>
+        <div class="empty">
+            <svg class="i"><use href="#i-money" /></svg>
+            <span>Chart will appear here</span>
+        </div>
+    </article>
+
+    @* ===== RECENT ORDERS: data aane par "empty" ki jagah table lagayein ===== *@
+    <article class="panel glass">
+        <h2>Recent orders</h2>
+        <div class="empty">
+            <svg class="i"><use href="#i-cart" /></svg>
+            <span>Nothing here yet</span>
+        </div>
+    </article>
+</section>
