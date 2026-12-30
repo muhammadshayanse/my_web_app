@@ -506,3 +506,239 @@ html.custom-scroll {
         display: none;
     }
 }
+
+/* ===== 13. SIDEBAR: left, navbar aur footer se chipka hua ===== */
+.shell {
+    padding: 0;
+    gap: 0;
+    grid-template-columns: 250px minmax(0, 1fr);
+}
+
+    .shell .sidebar {
+        top: 5rem;
+        margin: 0;
+        height: calc(100vh - 5rem);
+        align-self: start;
+        border-radius: 0;
+        border-width: 0 1px 0 0;
+        box-shadow: none;
+        background: var(--bar);
+        padding: 1.2rem .9rem;
+    }
+
+    .shell .main {
+        padding: 1.5rem;
+    }
+
+.sidebar a {
+    position: relative;
+    overflow: hidden;
+}
+
+    .sidebar a.active {
+        box-shadow: 0 8px 22px rgba(37,99,235,.45);
+    }
+
+        .sidebar a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 4px;
+            border-radius: 0 4px 4px 0;
+            background: #fff;
+        }
+
+/* ===== 14. PREMIUM BUTTONS ===== */
+body .btn, body .sidebar .logout {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    min-height: 3rem;
+    padding: .7rem 1.6rem;
+    border-radius: .9rem;
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .02em;
+    transition: translate .25s, box-shadow .25s, background-color .25s, scale .15s;
+}
+
+body .btn {
+    background: #2563eb;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px rgba(37,99,235,.35);
+}
+    /* chamak jo button par guzarti hai */
+    body .btn::after, body .sidebar .logout::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -60%;
+        width: 35%;
+        z-index: -1;
+        background: rgba(255,255,255,.28);
+        transform: skewX(-22deg);
+        animation: glint 3.5s ease-in-out infinite;
+    }
+
+@keyframes glint {
+    0%, 55% {
+        left: -60%;
+    }
+
+    100% {
+        left: 140%;
+    }
+}
+
+body .btn:hover, body .sidebar .logout:hover {
+    translate: 0 -3px;
+}
+
+body .btn:hover {
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 14px 30px rgba(37,99,235,.55);
+}
+
+body .btn:active, body .sidebar .logout:active {
+    scale: .96;
+}
+
+/* Add variation: teal */
+body .btn.link {
+    background: #0d9488;
+    min-height: 2.6rem;
+    box-shadow: 0 8px 20px rgba(13,148,136,.4);
+}
+/* Cancel: halka outline wala */
+body .btn.gray {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+    box-shadow: none;
+}
+
+    body .btn.gray:hover {
+        background: var(--line);
+        box-shadow: none;
+    }
+/* Delete: laal */
+body .btn.red {
+    background: #e11d48;
+    box-shadow: 0 8px 20px rgba(225,29,72,.4);
+}
+
+/* Log out: laal, arrow hover par aage jata hai */
+body .sidebar .logout {
+    flex-shrink: 0;
+    background: #e11d48;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 20px rgba(225,29,72,.4);
+}
+
+    body .sidebar .logout:hover {
+        background: #be123c;
+        box-shadow: 0 14px 30px rgba(225,29,72,.55);
+    }
+
+    body .sidebar .logout .i {
+        transition: translate .25s;
+    }
+
+    body .sidebar .logout:hover .i {
+        translate: 5px 0;
+        animation: none;
+    }
+
+@media (max-width: 850px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+        .shell .sidebar {
+            position: fixed;
+            top: 5rem;
+            bottom: 0;
+            left: 0;
+            height: auto;
+            width: 250px;
+        }
+}
+
+/* ===== 15. ANIMATED BUTTONS: behta rang aur dhadakti chamak ===== */
+body .btn:not(.gray), body .sidebar .logout {
+    --a: #1d4ed8;
+    --b: #06b6d4;
+    --glow: rgba(6,182,212,.6);
+    background: linear-gradient(110deg, var(--a), var(--b), var(--a), var(--b), var(--a));
+    background-size: 300% 100%;
+    animation: flowbg 3s linear infinite, pulse 2s ease-in-out infinite;
+}
+
+body .btn.link {
+    --a: #0f766e;
+    --b: #10b981;
+    --glow: rgba(16,185,129,.6);
+}
+
+body .btn.red, body .sidebar .logout {
+    --a: #be123c !important;
+    --b: #f97316 !important;
+    --glow: rgba(225,29,72,.6) !important;
+}
+
+    body .btn:not(.gray):hover, body .sidebar .logout:hover {
+        animation-duration: 1.2s, 1s;
+        scale: 1.05;
+    }
+
+@keyframes flowbg {
+    to {
+        background-position: 300% 0;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 12px var(--glow);
+    }
+
+    50% {
+        box-shadow: 0 8px 30px var(--glow);
+    }
+}
+/* Cancel: ghoomta hua rangeen border */
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+body .btn.gray {
+    border: 2px solid transparent;
+    background: linear-gradient(var(--bar), var(--bar)) padding-box, conic-gradient(from var(--angle), #2563eb, #06b6d4, #f97316, #2563eb) border-box;
+    animation: turn 2.5s linear infinite;
+}
+
+    body .btn.gray:hover {
+        scale: 1.05;
+    }
+
+@keyframes turn {
+    to {
+        --angle: 360deg;
+    }
+}
+
+/* ===== 16. TRANSPARENT NAVBAR ===== */
+.navbar {
+    background: transparent;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+}

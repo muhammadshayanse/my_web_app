@@ -890,3 +890,45 @@ body::before, body::after {
     background-size: 100% 300%;
     box-shadow: none;
 }
+
+/* ===== ANIMATED BUTTON (dashboard jaisa) ===== */
+.dock.ready .submit, :root[data-theme="dark"] .dock.ready .submit {
+    background: linear-gradient(110deg, #1d4ed8, #06b6d4, #1d4ed8, #06b6d4, #1d4ed8);
+    background-size: 300% 100%;
+    color: #fff;
+    animation: flowbg 3s linear infinite, pulse 2s ease-in-out infinite;
+}
+
+.dock .submit {
+    animation: flowbg 4s linear infinite;
+}
+
+.dock .submit, :root[data-theme="dark"] .dock .submit {
+    background: linear-gradient(110deg, #bfdbfe, #a5f3fc, #bfdbfe, #a5f3fc, #bfdbfe);
+    background-size: 300% 100%;
+    color: #1e3a8a;
+}
+
+.dock.ready .submit:hover {
+    scale: 1.07;
+}
+
+.dock .submit::after {
+    display: block;
+}
+
+@keyframes flowbg {
+    to {
+        background-position: 300% 0;
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 12px rgba(6,182,212,.5);
+    }
+
+    50% {
+        box-shadow: 0 8px 30px rgba(6,182,212,.8);
+    }
+}
