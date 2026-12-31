@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230052334_Products";
+    public override string LastMigrationId => "20261231141550_Products";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -25,34 +25,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-        modelBuilder.Entity("my_web_app.Models.Products", b =>
-            {
-                var productId = b.Property<int>("ProductId")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(productId);
-
-                b.Property<string>("ProductDescription")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<string>("ProductName")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<double>("ProductPrice")
-                    .HasColumnType("float");
-
-                b.Property<string>("ProductVariation")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.HasKey("ProductId");
-
-                b.ToTable("Products");
-            });
 
         modelBuilder.Entity("my_web_app.Models.Users", b =>
             {
@@ -77,6 +49,75 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("mywebapp.Models.Products", b =>
+            {
+                var productId = b.Property<int>("ProductId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(productId);
+
+                b.Property<string>("ProductDescription")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("ProductName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<double>("ProductPrice")
+                    .HasColumnType("float");
+
+                b.HasKey("ProductId");
+
+                b.ToTable("Products");
+            });
+
+        modelBuilder.Entity("mywebapp.Models.ProductsVariations", b =>
+            {
+                var variationId = b.Property<int>("VariationId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(variationId);
+
+                b.Property<double>("ExtraPrice")
+                    .HasColumnType("float");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("int");
+
+                b.Property<string>("VariationName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("VariationValue")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.HasKey("VariationId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("ProductVariations");
+            });
+
+        modelBuilder.Entity("mywebapp.Models.ProductsVariations", b =>
+            {
+                b.HasOne("mywebapp.Models.Products", "Products")
+                    .WithMany("ProductsVariations")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Products");
+            });
+
+        modelBuilder.Entity("mywebapp.Models.Products", b =>
+            {
+                b.Navigation("ProductsVariations");
             });
 #pragma warning restore 612, 618
     }
