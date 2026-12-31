@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using my_web_app.Models;
+using mywebapp.Models;
 
 namespace my_web_app.Data
 {
@@ -7,6 +8,8 @@ namespace my_web_app.Data
     {
         public DbSet<Users> Users { get; set; }
         public DbSet<Products> Products { get; set; }
+
+        public DbSet<ProductsVariations> ProductVariations { get; set; }
 
     }
 }
