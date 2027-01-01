@@ -27,12 +27,12 @@ namespace my_web_app.Controllers
 
         public async Task<IActionResult> CreateUser(UserDto userDto)
         {
-            if(userDto == null || string.IsNullOrEmpty(userDto.Username) || string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.Password))
+            if (userDto == null || string.IsNullOrEmpty(userDto.Username) || string.IsNullOrEmpty(userDto.Email) || string.IsNullOrEmpty(userDto.Password))
             {
                 ViewBag.ErrorMessage = "Kindly Fill All The Details";
                 return View("Register");
             }
-            
+
             var existingUser = await _context.Users
                 .FirstOrDefaultAsync(u => u.Email == userDto.Email);
 
@@ -84,6 +84,26 @@ namespace my_web_app.Controllers
                 }
             }
         }
-    }
 
+
+        private string GenerateJwtToken(UserDto dto)
+        {
+            var tokenHandler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+            var key = System.Text.Encoding.UTF8.GetBytes("e6caef30483ffcc3da118f92be0b6ec44568b6e3fb60110ba35b036aa74fbba6");
+            var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+            {
+                Subject = new System.Security.Claims.ClaimsIdentity(new[]
+                {
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, dto.Username),
+                    new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, dto.Email)
+                }),
+                Expires = DateTime.UtcNow.AddHours(1),
+                SigningCredentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(
+                    new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
+                    Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256Signature)
+            };
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
+        }
+    }
 }

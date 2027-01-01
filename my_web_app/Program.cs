@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using my_web_app.Models;
 using my_web_app.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 namespace my_web_app
 {
     public class Program
@@ -9,8 +10,34 @@ namespace my_web_app
         {
             var builder = WebApplication.CreateBuilder(args);
 
+
+
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+
+
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultSignInScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(x =>
+            {
+                x.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                    ValidAudience = builder.Configuration["Jwt:Audience"],
+                    IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+                        System.Text.Encoding.UTF8.GetBytes("e6caef30483ffcc3da118f92be0b6ec44568b6e3fb60110ba35b036aa74fbba6"))
+                };
+            });
+             
+
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
@@ -27,6 +54,8 @@ namespace my_web_app
 
             app.UseHttpsRedirection();
             app.UseRouting();
+
+            app.UseAuthentication();
 
             app.UseAuthorization();
 
